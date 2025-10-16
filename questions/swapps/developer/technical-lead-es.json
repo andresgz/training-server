@@ -1,0 +1,11 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Question 1 placeholder",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "correctAnswer": 0,
+      "explanation": "Explanation for the correct answer"
+    }
+  ]
+}
