@@ -44,7 +44,7 @@ export interface DatabaseService {
   getWorkspaces(): Promise<any[]>;
   getWorkspacesWithStats(): Promise<any[]>;
   getWorkspaceById(id: string): Promise<any>;
-  createWorkspace(id: string, name: string, description?: string): Promise<void>;
+  createWorkspace(id: string, name: string, description?: string): Promise<any>;
   updateWorkspace(id: string, name?: string, description?: string): Promise<any>;
   deleteWorkspace(id: string): Promise<void>;
   
@@ -52,7 +52,7 @@ export interface DatabaseService {
   getTopicsByWorkspace(workspaceId: string): Promise<any[]>;
   getTopicsByWorkspaceWithStats(workspaceId: string): Promise<any[]>;
   getTopicById(id: string): Promise<any>;
-  createTopic(id: string, workspaceId: string, name: string, title: string): Promise<void>;
+  createTopic(id: string, workspaceId: string, name: string, title: string): Promise<any>;
   updateTopic(id: string, title: string, questionSource?: string, customQuestions?: string): Promise<void>;
   deleteTopic(id: string): Promise<void>;
   
@@ -60,7 +60,7 @@ export interface DatabaseService {
   getLevelsByTopic(topicId: string): Promise<any[]>;
   getLevelsByTopicWithStats(topicId: string): Promise<any[]>;
   getLevelById(id: string): Promise<any>;
-  createLevel(id: string, topicId: string, name: string, orderIndex: number): Promise<void>;
+  createLevel(id: string, topicId: string, name: string, orderIndex: number): Promise<any>;
   updateLevel(id: string, name?: string, orderIndex?: number): Promise<any>;
   deleteLevel(id: string): Promise<void>;
   getNextLevelOrderIndex(topicId: string): Promise<number>;
@@ -68,6 +68,8 @@ export interface DatabaseService {
   // Score operations
   saveScore(participantName: string, workspaceId: string, topicId: string, levelId: string, score: number, totalQuestions: number, language: string): Promise<void>;
   getScores(filters?: ScoreFilters): Promise<Score[]>;
+  deleteScoresByTopic(topicId: string): Promise<number>;
+  deleteScoresByLevel(levelId: string): Promise<number>;
   
   // Admin operations
   getAdminByUsername(username: string): Promise<any>;

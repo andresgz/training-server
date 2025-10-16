@@ -124,7 +124,7 @@
     - Add support for question source selection (database vs custom)
     - _Requirements: 2.2, 2.3, 7.1, 7.2, 7.3_
 
-  - [-] 7.4 Implement topic management CRUD endpoints
+  - [x] 7.4 Implement topic management CRUD endpoints
     - [x] 7.4.1 Create POST /admin/topics endpoint
       - Implement topic creation with workspace association
       - Add validation for topic ID uniqueness within workspace
@@ -139,29 +139,29 @@
       - Include audit logging for topic modifications
       - _Requirements: 7.1, 7.2, 7.3_
 
-    - [-] 7.4.3 Create DELETE /admin/topics/{id} endpoint
+    - [x] 7.4.3 Create DELETE /admin/topics/{id} endpoint
       - Implement topic deletion with cascade to levels
       - Add confirmation for topics with existing levels
       - Clean up associated scores and audit logs
       - Include audit logging for topic deletion
       - _Requirements: 2.2, 7.1_
 
-  - [ ] 7.5 Implement level management CRUD endpoints
-    - [ ] 7.5.1 Create POST /admin/levels endpoint
+  - [x] 7.5 Implement level management CRUD endpoints
+    - [x] 7.5.1 Create POST /admin/levels endpoint
       - Implement level creation with topic association
       - Add validation for level ID uniqueness within topic
       - Support order index management for level sequencing
       - Include audit logging for level creation
       - _Requirements: 2.3, 7.1_
 
-    - [ ] 7.5.2 Create PUT /admin/levels/{id} endpoint
+    - [x] 7.5.2 Create PUT /admin/levels/{id} endpoint
       - Implement level update functionality
       - Allow modification of name, order index, and content association
       - Validate level exists and belongs to accessible topic
       - Include audit logging for level modifications
       - _Requirements: 7.1, 7.2_
 
-    - [ ] 7.5.3 Create DELETE /admin/levels/{id} endpoint
+    - [x] 7.5.3 Create DELETE /admin/levels/{id} endpoint
       - Implement level deletion with score cleanup
       - Add confirmation for levels with existing participant scores
       - Update order indices of remaining levels in topic

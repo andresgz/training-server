@@ -41,6 +41,18 @@ export interface UpdateTopicRequest {
   customQuestions?: string;
 }
 
+export interface CreateLevelRequest {
+  id: string;
+  topicId: string;
+  name: string;
+  orderIndex?: number;
+}
+
+export interface UpdateLevelRequest {
+  name?: string;
+  orderIndex?: number;
+}
+
 export interface QuestionFileFormat {
   questions: Array<{
     id: string;

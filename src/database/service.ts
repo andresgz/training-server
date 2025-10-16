@@ -167,8 +167,14 @@ export class DatabaseService implements IDatabaseService {
   /**
    * Create workspace
    */
-  async createWorkspace(id: string, name: string, description?: string): Promise<void> {
-    await this.workspaces.createWorkspace({ id, name, description });
+  async createWorkspace(id: string, name: string, description?: string): Promise<any> {
+    const workspace = await this.workspaces.createWorkspace({ id, name, description });
+    return {
+      id: workspace.id,
+      name: workspace.name,
+      description: workspace.description,
+      createdAt: new Date(workspace.created_at)
+    };
   }
 
   /**
@@ -216,14 +222,23 @@ export class DatabaseService implements IDatabaseService {
   /**
    * Create topic
    */
-  async createTopic(id: string, workspaceId: string, name: string, title: string): Promise<void> {
-    await this.topics.createTopic({ 
+  async createTopic(id: string, workspaceId: string, name: string, title: string): Promise<any> {
+    const topic = await this.topics.createTopic({ 
       id, 
       workspace_id: workspaceId, 
       name, 
       title,
       question_source: 'database'
     });
+    return {
+      id: topic.id,
+      workspaceId: topic.workspace_id,
+      name: topic.name,
+      title: topic.title,
+      questionSource: topic.question_source,
+      customQuestions: topic.custom_questions,
+      createdAt: new Date(topic.created_at)
+    };
   }
 
   /**
@@ -271,8 +286,15 @@ export class DatabaseService implements IDatabaseService {
   /**
    * Create level
    */
-  async createLevel(id: string, topicId: string, name: string, orderIndex: number): Promise<void> {
-    await this.levels.createLevel({ id, topic_id: topicId, name, order_index: orderIndex });
+  async createLevel(id: string, topicId: string, name: string, orderIndex: number): Promise<any> {
+    const level = await this.levels.createLevel({ id, topic_id: topicId, name, order_index: orderIndex });
+    return {
+      id: level.id,
+      topicId: level.topic_id,
+      name: level.name,
+      orderIndex: level.order_index,
+      createdAt: new Date(level.created_at)
+    };
   }
 
   /**

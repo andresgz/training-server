@@ -127,64 +127,111 @@ database_id = "your-database-id-here"
 - **POST** `/admin/logout`
   - Logs out administrator (client-side token removal)
   - Headers: `Authorization: Bearer {token}`
+  - Response: `{ success: true, message: "Logout successful" }`
 
 #### Admin User Management
 - **GET** `/admin/profile`
-  - Returns current admin profile
+  - Returns current admin profile information
   - Headers: `Authorization: Bearer {token}`
+  - Response: `{ success: true, data: { id, username, created_at } }`
+
+- **GET** `/admin/users`
+  - Lists all administrator accounts
+  - Headers: `Authorization: Bearer {token}`
+  - Response: `{ success: true, data: [{ id, username, created_at }] }`
 
 - **POST** `/admin/users`
   - Creates new administrator account
   - Headers: `Authorization: Bearer {token}`
   - Body: `{ "username": "newadmin", "password": "securepassword" }`
+  - Response: `{ success: true, data: { id, username, created_at }, message: "Administrator created successfully" }`
+
+- **PUT** `/admin/users/{id}/password`
+  - Updates administrator password
+  - Headers: `Authorization: Bearer {token}`
+  - Body: `{ "password": "newpassword" }`
+  - Response: `{ success: true, message: "Password updated successfully" }`
 
 #### Workspace Management
 - **GET** `/admin/workspaces`
-  - Returns workspaces with management information
+  - Returns workspaces with management information and topic counts
   - Headers: `Authorization: Bearer {token}`
+  - Response: `{ success: true, data: [{ id, name, description, created_at, topic_count }] }`
 
 - **POST** `/admin/workspaces`
   - Creates new workspace
   - Headers: `Authorization: Bearer {token}`
   - Body: `{ "id": "new-workspace", "name": "New Workspace", "description": "Description" }`
+  - Response: `{ success: true, data: { id, name, description, created_at }, message: "Workspace created successfully" }`
 
 - **PUT** `/admin/workspaces/{id}`
   - Updates existing workspace
   - Headers: `Authorization: Bearer {token}`
   - Body: `{ "name": "Updated Name", "description": "Updated Description" }`
+  - Response: `{ success: true, data: { id, name, description, created_at }, message: "Workspace updated successfully" }`
 
 - **DELETE** `/admin/workspaces/{id}`
-  - Deletes workspace and all associated content
+  - Deletes workspace and all associated content (topics, levels, scores)
   - Headers: `Authorization: Bearer {token}`
+  - Response: `{ success: true, message: "Workspace deleted successfully" }`
 
 #### Topic Management
 - **GET** `/admin/workspaces/{workspaceId}/topics`
   - Returns topics in workspace for admin management
+  - Headers: `Authorization: Bearer {token}`
+  - Response: `{ success: true, data: [{ id, workspace_id, name, title, question_source, custom_questions, created_at }] }`
 
 - **POST** `/admin/workspaces/{workspaceId}/topics`
-  - Creates new topic in workspace
-  - Body: `{ "id": "topic-id", "name": "topic-name", "title": "Topic Title" }`
+  - Creates new topic in specific workspace
+  - Headers: `Authorization: Bearer {token}`
+  - Body: `{ "id": "topic-id", "name": "topic-name", "title": "Topic Title", "questionSource": "database|custom", "customQuestions": "..." }`
+  - Response: `{ success: true, data: { id, workspace_id, name, title, question_source, created_at }, message: "Topic created successfully" }`
+
+- **POST** `/admin/topics`
+  - Creates new topic (workspace specified in body)
+  - Headers: `Authorization: Bearer {token}`
+  - Body: `{ "workspaceId": "workspace-id", "id": "topic-id", "name": "topic-name", "title": "Topic Title", "questionSource": "database|custom" }`
+  - Response: `{ success: true, data: { id, workspace_id, name, title, question_source, created_at }, message: "Topic created successfully" }`
 
 - **PUT** `/admin/topics/{id}`
   - Updates topic configuration
+  - Headers: `Authorization: Bearer {token}`
   - Body: `{ "title": "New Title", "questionSource": "database|custom", "customQuestions": "..." }`
+  - Response: `{ success: true, data: { id, workspace_id, name, title, question_source, created_at }, message: "Topic updated successfully" }`
 
 - **DELETE** `/admin/topics/{id}`
-  - Deletes topic and associated levels
+  - Deletes topic and all associated levels and scores
+  - Headers: `Authorization: Bearer {token}`
+  - Response: `{ success: true, message: "Topic deleted successfully" }`
 
 #### Level Management
 - **GET** `/admin/topics/{topicId}/levels`
   - Returns levels in topic for admin management
+  - Headers: `Authorization: Bearer {token}`
+  - Response: `{ success: true, data: [{ id, topic_id, name, order_index, created_at }] }`
 
 - **POST** `/admin/topics/{topicId}/levels`
-  - Creates new level in topic
+  - Creates new level in specific topic
+  - Headers: `Authorization: Bearer {token}`
   - Body: `{ "id": "level-id", "name": "level-name", "orderIndex": 1 }`
+  - Response: `{ success: true, data: { id, topic_id, name, order_index, created_at }, message: "Level created successfully" }`
+
+- **POST** `/admin/levels`
+  - Creates new level (topic specified in body)
+  - Headers: `Authorization: Bearer {token}`
+  - Body: `{ "topicId": "topic-id", "id": "level-id", "name": "level-name", "orderIndex": 1 }`
+  - Response: `{ success: true, data: { id, topic_id, name, order_index, created_at }, message: "Level created successfully" }`
 
 - **PUT** `/admin/levels/{id}`
   - Updates level configuration
+  - Headers: `Authorization: Bearer {token}`
+  - Body: `{ "name": "updated-name", "orderIndex": 2 }`
+  - Response: `{ success: true, data: { id, topic_id, name, order_index, created_at }, message: "Level updated successfully" }`
 
 - **DELETE** `/admin/levels/{id}`
-  - Deletes level
+  - Deletes level and associated scores
+  - Headers: `Authorization: Bearer {token}`
+  - Response: `{ success: true, message: "Level deleted successfully" }`
 
 ## Content Structure
 
@@ -287,14 +334,46 @@ Summary of key points...
 
 3. **Test admin endpoints:**
    ```bash
-   # Login
+   # Login and get token
    TOKEN=$(curl -X POST http://localhost:8787/admin/login \
      -H "Content-Type: application/json" \
      -d '{"username": "admin", "password": "password"}' \
      | jq -r '.token')
    
+   # Get admin profile
+   curl http://localhost:8787/admin/profile \
+     -H "Authorization: Bearer $TOKEN"
+   
    # Get admin workspaces
    curl http://localhost:8787/admin/workspaces \
+     -H "Authorization: Bearer $TOKEN"
+   
+   # Create new workspace
+   curl -X POST http://localhost:8787/admin/workspaces \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"id": "test-workspace", "name": "Test Workspace", "description": "A test workspace"}'
+   
+   # Create new topic
+   curl -X POST http://localhost:8787/admin/topics \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"workspaceId": "test-workspace", "id": "test-topic", "name": "test", "title": "Test Topic"}'
+   
+   # Create new level
+   curl -X POST http://localhost:8787/admin/levels \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"topicId": "test-topic", "id": "test-level", "name": "beginner", "orderIndex": 1}'
+   
+   # Update topic
+   curl -X PUT http://localhost:8787/admin/topics/test-topic \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"title": "Updated Test Topic"}'
+   
+   # Delete level
+   curl -X DELETE http://localhost:8787/admin/levels/test-level \
      -H "Authorization: Bearer $TOKEN"
    ```
 

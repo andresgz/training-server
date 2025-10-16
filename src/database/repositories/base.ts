@@ -65,8 +65,8 @@ export abstract class BaseRepository<T extends BaseEntity> {
       throw new Error(`Failed to create ${this.tableName} record`);
     }
 
-    // For auto-increment IDs, use the lastRowId
-    const id = result.meta.last_row_id || (data as any).id;
+    // For auto-increment IDs, use the lastRowId, otherwise use the provided ID
+    const id = (data as any).id || result.meta.last_row_id;
     const created = await this.findById(id);
     
     if (!created) {

@@ -1,7 +1,7 @@
 import { Env } from './types/env';
 import { ErrorResponse } from './types/api';
 import { AuthServiceImpl } from './services/auth';
-import { DatabaseService } from './services/interfaces';
+import { DatabaseService } from './database/service';
 import { HTTP_STATUS, ERROR_MESSAGES } from './utils/constants';
 import { AuthMiddleware, AuthContext } from './middleware/auth';
 import { ServiceFactory } from './services/service-factory';
@@ -246,6 +246,11 @@ export class Router {
     if (adminTopicLevelsMatch && method === 'POST') {
       const topicId = decodeURIComponent(adminTopicLevelsMatch[1]);
       return this.handleAdminCreateLevel(request, topicId, authContext, corsHeaders);
+    }
+
+    // POST /admin/levels - Create new level
+    if (path === '/admin/levels' && method === 'POST') {
+      return this.handleAdminCreateLevelDirect(request, authContext, corsHeaders);
     }
 
     // PUT /admin/levels/{id} - Update level
@@ -1125,7 +1130,7 @@ export class Router {
       }
 
       // Create workspace
-      await this.databaseService.createWorkspace(body.id, body.name, body.description);
+      const workspace = await this.databaseService.createWorkspace(body.id, body.name, body.description);
 
       // Log audit action
       if (authContext.userId) {
@@ -1137,9 +1142,6 @@ export class Router {
           `Created workspace: ${body.name}`
         );
       }
-
-      // Get created workspace to return
-      const workspace = await this.databaseService.getWorkspaceById(body.id);
 
       return new Response(JSON.stringify({
         success: true,
@@ -1459,10 +1461,10 @@ export class Router {
       }
 
       // Create topic
-      await this.databaseService.createTopic(body.id, workspaceId, body.name, body.title);
+      const topic = await this.databaseService.createTopic(body.id, workspaceId, body.name, body.title);
 
       // Update topic with additional configuration if provided
-      if (body.questionSource || body.customQuestions) {
+      if (body.questionSource && body.questionSource !== 'database' || body.customQuestions) {
         await this.databaseService.updateTopic(body.id, body.title, body.questionSource, body.customQuestions);
       }
 
@@ -1476,9 +1478,6 @@ export class Router {
           `Created topic: ${body.title} in workspace: ${workspaceId}`
         );
       }
-
-      // Get created topic to return
-      const topic = await this.databaseService.getTopicById(body.id);
 
       return new Response(JSON.stringify({
         success: true,
@@ -1635,10 +1634,10 @@ export class Router {
       }
 
       // Create topic
-      await this.databaseService.createTopic(body.id, body.workspaceId, body.name, body.title);
+      const topic = await this.databaseService.createTopic(body.id, body.workspaceId, body.name, body.title);
 
       // Update topic with additional configuration if provided
-      if (body.questionSource || body.customQuestions) {
+      if (body.questionSource && body.questionSource !== 'database' || body.customQuestions) {
         await this.databaseService.updateTopic(body.id, body.title, body.questionSource, body.customQuestions);
       }
 
@@ -1652,9 +1651,6 @@ export class Router {
           `Created topic: ${body.title} in workspace: ${body.workspaceId}`
         );
       }
-
-      // Get created topic to return
-      const topic = await this.databaseService.getTopicById(body.id);
 
       return new Response(JSON.stringify({
         success: true,
@@ -1976,6 +1972,128 @@ export class Router {
     }
   }
 
+  private async handleAdminCreateLevelDirect(request: Request, authContext: AuthContext, corsHeaders: Record<string, string>): Promise<Response> {
+    try {
+      const body = await request.json() as { 
+        id?: string; 
+        topicId?: string;
+        name?: string; 
+        orderIndex?: number; 
+      };
+      
+      // Validate request body
+      if (!body.id || !body.topicId || !body.name) {
+        const errorResponse: ErrorResponse = {
+          error: 'Bad Request',
+          message: 'Level ID, topic ID, and name are required',
+          code: HTTP_STATUS.BAD_REQUEST
+        };
+        return new Response(JSON.stringify(errorResponse), {
+          status: HTTP_STATUS.BAD_REQUEST,
+          headers: {
+            'Content-Type': 'application/json',
+            ...corsHeaders
+          }
+        });
+      }
+
+      // Validate ID format
+      if (!/^[a-zA-Z0-9-_]+$/.test(body.id)) {
+        const errorResponse: ErrorResponse = {
+          error: 'Bad Request',
+          message: 'Level ID can only contain letters, numbers, hyphens, and underscores',
+          code: HTTP_STATUS.BAD_REQUEST
+        };
+        return new Response(JSON.stringify(errorResponse), {
+          status: HTTP_STATUS.BAD_REQUEST,
+          headers: {
+            'Content-Type': 'application/json',
+            ...corsHeaders
+          }
+        });
+      }
+
+      // Check if topic exists
+      const topic = await this.databaseService.getTopicById(body.topicId);
+      if (!topic) {
+        const errorResponse: ErrorResponse = {
+          error: 'Not Found',
+          message: 'Topic not found',
+          code: HTTP_STATUS.NOT_FOUND
+        };
+        return new Response(JSON.stringify(errorResponse), {
+          status: HTTP_STATUS.NOT_FOUND,
+          headers: {
+            'Content-Type': 'application/json',
+            ...corsHeaders
+          }
+        });
+      }
+
+      // Get order index (use provided or get next available)
+      const orderIndex = body.orderIndex !== undefined 
+        ? body.orderIndex 
+        : await this.databaseService.getNextLevelOrderIndex(body.topicId);
+
+      // Create level
+      const level = await this.databaseService.createLevel(body.id, body.topicId, body.name, orderIndex);
+
+      // Log audit action
+      if (authContext.userId) {
+        await this.databaseService.logAuditAction(
+          parseInt(authContext.userId),
+          'CREATE',
+          'level',
+          body.id,
+          `Created level: ${body.name} in topic: ${body.topicId}`
+        );
+      }
+
+      return new Response(JSON.stringify({
+        success: true,
+        data: level,
+        message: 'Level created successfully'
+      }), {
+        status: HTTP_STATUS.CREATED,
+        headers: {
+          'Content-Type': 'application/json',
+          ...corsHeaders
+        }
+      });
+
+    } catch (error) {
+      console.error('Admin create level direct error:', error);
+      
+      if (error instanceof Error && (error.message.includes('already exists') || error.message.includes('already used'))) {
+        const errorResponse: ErrorResponse = {
+          error: 'Conflict',
+          message: error.message,
+          code: 409
+        };
+        return new Response(JSON.stringify(errorResponse), {
+          status: 409,
+          headers: {
+            'Content-Type': 'application/json',
+            ...corsHeaders
+          }
+        });
+      }
+
+      const errorResponse: ErrorResponse = {
+        error: 'Internal Server Error',
+        message: 'Failed to create level',
+        code: HTTP_STATUS.INTERNAL_SERVER_ERROR
+      };
+      return new Response(JSON.stringify(errorResponse), {
+        status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        headers: {
+          'Content-Type': 'application/json',
+          ...corsHeaders
+        }
+      });
+    }
+  }
+
   private async handleAdminCreateLevel(request: Request, topicId: string, authContext: AuthContext, corsHeaders: Record<string, string>): Promise<Response> {
     try {
       const body = await request.json() as { 
@@ -2039,7 +2157,7 @@ export class Router {
         : await this.databaseService.getNextLevelOrderIndex(topicId);
 
       // Create level
-      await this.databaseService.createLevel(body.id, topicId, body.name, orderIndex);
+      const level = await this.databaseService.createLevel(body.id, topicId, body.name, orderIndex);
 
       // Log audit action
       if (authContext.userId) {
@@ -2051,9 +2169,6 @@ export class Router {
           `Created level: ${body.name} in topic: ${topicId}`
         );
       }
-
-      // Get created level to return
-      const level = await this.databaseService.getLevelById(body.id);
 
       return new Response(JSON.stringify({
         success: true,
@@ -2222,23 +2337,67 @@ export class Router {
         });
       }
 
-      // Delete level (this will cascade to scores)
+      // Check for existing participant scores
+      const scores = await this.databaseService.getScores({ level: levelId });
+      const scoreCount = scores.length;
+
+      // Get all levels in the same topic for order index management
+      const topicLevels = await this.databaseService.getLevelsByTopic(existingLevel.topic_id);
+      const levelToDelete = topicLevels.find(l => l.id === levelId);
+      
+      if (!levelToDelete) {
+        const errorResponse: ErrorResponse = {
+          error: 'Internal Server Error',
+          message: 'Level data inconsistency detected',
+          code: HTTP_STATUS.INTERNAL_SERVER_ERROR
+        };
+        return new Response(JSON.stringify(errorResponse), {
+          status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+          headers: {
+            'Content-Type': 'application/json',
+            ...corsHeaders
+          }
+        });
+      }
+
+      // Delete associated scores first if any exist
+      if (scoreCount > 0) {
+        await this.databaseService.deleteScoresByLevel(levelId);
+      }
+
+      // Delete the level
       await this.databaseService.deleteLevel(levelId);
 
-      // Log audit action
+      // Update order indices of remaining levels in the topic
+      // Get levels that had higher order indices than the deleted level
+      const levelsToReorder = topicLevels
+        .filter(l => l.id !== levelId && l.order_index > levelToDelete.order_index)
+        .sort((a, b) => a.order_index - b.order_index);
+
+      // Update their order indices to fill the gap
+      for (const level of levelsToReorder) {
+        await this.databaseService.updateLevel(level.id, undefined, level.order_index - 1);
+      }
+
+      // Log comprehensive audit action
       if (authContext.userId) {
         await this.databaseService.logAuditAction(
           parseInt(authContext.userId),
           'DELETE',
           'level',
           levelId,
-          `Deleted level: ${existingLevel.name}`
+          `Deleted level: ${existingLevel.name} (${scoreCount} scores deleted, ${levelsToReorder.length} levels reordered)`
         );
       }
 
       return new Response(JSON.stringify({
         success: true,
-        message: 'Level deleted successfully'
+        message: 'Level deleted successfully',
+        data: {
+          deletedLevel: existingLevel.name,
+          scoresDeleted: scoreCount,
+          levelsReordered: levelsToReorder.length
+        }
       }), {
         status: HTTP_STATUS.OK,
         headers: {
