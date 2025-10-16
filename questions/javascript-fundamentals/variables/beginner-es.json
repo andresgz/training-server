@@ -1,0 +1,74 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "text": "¿Qué palabra clave se usa para declarar una variable con alcance de bloque en JavaScript moderno?",
+      "options": ["var", "let", "const", "variable"],
+      "correctAnswer": 1,
+      "explanation": "La palabra clave 'let' declara variables con alcance de bloque que pueden ser reasignadas, introducida en ES6."
+    },
+    {
+      "id": "q2",
+      "text": "¿Qué tipo de dato es el valor 'Hola Mundo'?",
+      "options": ["Number", "String", "Boolean", "Object"],
+      "correctAnswer": 1,
+      "explanation": "El texto encerrado entre comillas (simples o dobles) es un tipo de dato String en JavaScript."
+    },
+    {
+      "id": "q3",
+      "text": "¿Cuál de los siguientes es un tipo de dato primitivo en JavaScript?",
+      "options": ["Array", "Object", "Function", "Boolean"],
+      "correctAnswer": 3,
+      "explanation": "Boolean es un tipo de dato primitivo que puede contener valores true o false."
+    },
+    {
+      "id": "q4",
+      "text": "¿Qué sucede cuando declaras una variable con 'const'?",
+      "options": ["Puede ser reasignada después", "No puede ser reasignada después de la declaración", "Tiene alcance de función", "Es automáticamente undefined"],
+      "correctAnswer": 1,
+      "explanation": "Las variables declaradas con 'const' no pueden ser reasignadas después de su declaración inicial."
+    },
+    {
+      "id": "q5",
+      "text": "¿Cuál es el tipo de dato del valor 42?",
+      "options": ["String", "Number", "Integer", "Float"],
+      "correctAnswer": 1,
+      "explanation": "En JavaScript, 42 es un tipo de dato Number. JavaScript no distingue entre enteros y decimales."
+    },
+    {
+      "id": "q6",
+      "text": "¿Qué declaración de variable tiene alcance de función?",
+      "options": ["let", "const", "var", "Todas las anteriores"],
+      "correctAnswer": 2,
+      "explanation": "La palabra clave 'var' crea variables con alcance de función, mientras que 'let' y 'const' tienen alcance de bloque."
+    },
+    {
+      "id": "q7",
+      "text": "¿Qué valor tiene una variable no inicializada?",
+      "options": ["null", "undefined", "0", "cadena vacía"],
+      "correctAnswer": 1,
+      "explanation": "Las variables que se declaran pero no se les asigna un valor tienen el valor 'undefined'."
+    },
+    {
+      "id": "q8",
+      "text": "¿Cuál de los siguientes NO es un tipo de dato primitivo?",
+      "options": ["String", "Number", "Array", "Boolean"],
+      "correctAnswer": 2,
+      "explanation": "Array es un tipo de referencia (objeto), no un tipo de dato primitivo en JavaScript."
+    },
+    {
+      "id": "q9",
+      "text": "¿Cómo declaras una constante que no puede ser cambiada?",
+      "options": ["var PI = 3.14", "let PI = 3.14", "const PI = 3.14", "final PI = 3.14"],
+      "correctAnswer": 2,
+      "explanation": "La palabra clave 'const' se usa para declarar constantes que no pueden ser reasignadas."
+    },
+    {
+      "id": "q10",
+      "text": "¿Cuál es la forma correcta de declarar múltiples variables en una línea?",
+      "options": ["let a, b, c;", "let a; b; c;", "let a + b + c;", "let a & b & c;"],
+      "correctAnswer": 0,
+      "explanation": "Múltiples variables pueden declararse en una línea separándolas con comas."
+    }
+  ]
+}

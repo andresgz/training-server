@@ -1,0 +1,18 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "text": "What is the first important concept mentioned in this level?",
+      "options": ["First important concept", "Second important concept", "Third important concept", "None of the above"],
+      "correctAnswer": 0,
+      "explanation": "The first important concept is listed as the first key point in the content."
+    },
+    {
+      "id": "q2",
+      "text": "How many key points are covered in this level?",
+      "options": ["Two", "Three", "Four", "Five"],
+      "correctAnswer": 1,
+      "explanation": "There are three key points listed in the content section."
+    }
+  ]
+}

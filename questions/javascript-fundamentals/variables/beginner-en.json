@@ -1,0 +1,74 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Which keyword is used to declare a block-scoped variable in modern JavaScript?",
+      "options": ["var", "let", "const", "variable"],
+      "correctAnswer": 1,
+      "explanation": "The 'let' keyword declares block-scoped variables that can be reassigned, introduced in ES6."
+    },
+    {
+      "id": "q2",
+      "text": "What data type is the value 'Hello World'?",
+      "options": ["Number", "String", "Boolean", "Object"],
+      "correctAnswer": 1,
+      "explanation": "Text enclosed in quotes (single or double) is a String data type in JavaScript."
+    },
+    {
+      "id": "q3",
+      "text": "Which of the following is a primitive data type in JavaScript?",
+      "options": ["Array", "Object", "Function", "Boolean"],
+      "correctAnswer": 3,
+      "explanation": "Boolean is a primitive data type that can hold either true or false values."
+    },
+    {
+      "id": "q4",
+      "text": "What happens when you declare a variable with 'const'?",
+      "options": ["It can be reassigned later", "It cannot be reassigned after declaration", "It's function-scoped", "It's automatically undefined"],
+      "correctAnswer": 1,
+      "explanation": "Variables declared with 'const' cannot be reassigned after their initial declaration."
+    },
+    {
+      "id": "q5",
+      "text": "What is the data type of the value 42?",
+      "options": ["String", "Number", "Integer", "Float"],
+      "correctAnswer": 1,
+      "explanation": "In JavaScript, 42 is a Number data type. JavaScript doesn't distinguish between integers and floats."
+    },
+    {
+      "id": "q6",
+      "text": "Which variable declaration has function scope?",
+      "options": ["let", "const", "var", "All of the above"],
+      "correctAnswer": 2,
+      "explanation": "The 'var' keyword creates function-scoped variables, while 'let' and 'const' are block-scoped."
+    },
+    {
+      "id": "q7",
+      "text": "What value does an uninitialized variable have?",
+      "options": ["null", "undefined", "0", "empty string"],
+      "correctAnswer": 1,
+      "explanation": "Variables that are declared but not assigned a value have the value 'undefined'."
+    },
+    {
+      "id": "q8",
+      "text": "Which of the following is NOT a primitive data type?",
+      "options": ["String", "Number", "Array", "Boolean"],
+      "correctAnswer": 2,
+      "explanation": "Array is a reference type (object), not a primitive data type in JavaScript."
+    },
+    {
+      "id": "q9",
+      "text": "How do you declare a constant that cannot be changed?",
+      "options": ["var PI = 3.14", "let PI = 3.14", "const PI = 3.14", "final PI = 3.14"],
+      "correctAnswer": 2,
+      "explanation": "The 'const' keyword is used to declare constants that cannot be reassigned."
+    },
+    {
+      "id": "q10",
+      "text": "What is the correct way to declare multiple variables in one line?",
+      "options": ["let a, b, c;", "let a; b; c;", "let a + b + c;", "let a & b & c;"],
+      "correctAnswer": 0,
+      "explanation": "Multiple variables can be declared in one line by separating them with commas."
+    }
+  ]
+}

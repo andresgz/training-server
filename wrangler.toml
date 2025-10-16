@@ -1,0 +1,42 @@
+name = "training-evaluation-api"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+# Development environment variables
+[vars]
+ENVIRONMENT = "development"
+JWT_SECRET = "dev-secret-key-change-in-production"
+ADMIN_PASSWORD_SALT = "dev-salt-change-in-production"
+LOG_LEVEL = "debug"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "training-evaluation-db"
+database_id = "e33c1c9c-8e60-4103-8252-c73727d5da8d"
+
+# Production environment configuration
+[env.production]
+[env.production.vars]
+ENVIRONMENT = "production"
+LOG_LEVEL = "info"
+# Production secrets should be set via: wrangler secret put JWT_SECRET
+# Production secrets should be set via: wrangler secret put ADMIN_PASSWORD_SALT
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "training-evaluation-db"
+database_id = "e33c1c9c-8e60-4103-8252-c73727d5da8d"
+
+# Staging environment configuration
+[env.staging]
+[env.staging.vars]
+ENVIRONMENT = "staging"
+JWT_SECRET = "staging-secret-key-change-in-production"
+ADMIN_PASSWORD_SALT = "staging-salt-change-in-production"
+LOG_LEVEL = "debug"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "training-evaluation-db-staging"
+database_id = "e33c1c9c-8e60-4103-8252-c73727d5da8d"

@@ -1,0 +1,32 @@
+{
+  "name": "training-evaluation-api",
+  "version": "1.0.0",
+  "description": "Gamified training content and evaluation API for Cloudflare Workers",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:staging": "./scripts/deploy.sh staging",
+    "deploy:production": "./scripts/deploy.sh production",
+    "build": "tsc",
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "setup": "./scripts/setup.sh",
+    "migrate": "./scripts/migrate.sh local",
+    "migrate:staging": "./scripts/migrate.sh staging",
+    "migrate:production": "./scripts/migrate.sh production"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20240925.0",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "better-sqlite3": "^12.4.1",
+    "typescript": "^5.3.3",
+    "vitest": "^1.0.0",
+    "wrangler": "^3.78.12"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
